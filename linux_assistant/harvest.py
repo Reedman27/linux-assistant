@@ -18,11 +18,12 @@ EDIT_MARKER = re.compile(r"\[\s*edit\s*\]", re.IGNORECASE)
 def extract_text(html: str):
     """Return cleaned text from a page, or None if no content is found.
 
-    Prefers the MediaWiki content div (Gentoo, Arch, Alpine, ...) and falls
-    back to <body> for non-MediaWiki sites (LFS, CRUX, Slackware).
+    Prefers the MediaWiki content div (Gentoo, Arch, Alpine, NixOS wiki, ...), then
+    a <main> element (mdBook docs such as Void's), and falls back to <body> for
+    plain sites (LFS, CRUX, Slackware, man pages, skarnet.org, ...).
     """
     soup = BeautifulSoup(html, "html.parser")
-    content = soup.find(id="mw-content-text") or soup.body
+    content = soup.find(id="mw-content-text") or soup.find("main") or soup.body
     if content is None:
         return None
     for el in content(NOISE_TAGS):
@@ -53,7 +54,13 @@ def fetch(url: str, session=None):
     except requests.exceptions.RequestException as e:
         print(f"  ! {url}: {e}")
         return None
-    text = extract_text(res.text)
+    ctype = res.headers.get("Content-Type", "")
+    if isinstance(ctype, str) and ctype.lower().startswith("text/plain"):
+        # raw README/markdown (raw.githubusercontent.com): not HTML, so don't parse it
+        # as HTML or "<service-name>" style placeholders would be stripped as tags.
+        text = clean_text(res.text) or None
+    else:
+        text = extract_text(res.text)
     if text is None:
         print(f"  ! {url}: no main content found")
     return text

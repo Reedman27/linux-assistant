@@ -7,7 +7,9 @@
 from . import config
 
 SYSTEM_PROMPT = (
-    "You are a Linux expert specializing in Gentoo, Arch, Alpine, LFS, CRUX and Slackware. "
+    "You are a Linux expert specializing in Gentoo, Arch, Alpine, NixOS, Chimera, LFS, CRUX and "
+    "Slackware, and in init systems and service managers (systemd, OpenRC, runit, s6, "
+    "dinit, sysvinit and others). Give init-specific commands for the init the user asks about. "
     "Use the provided context to answer. If wiki context conflicts with the static guide, "
     "prefer the wiki, since it is more recent."
 )

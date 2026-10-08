@@ -6,9 +6,10 @@ import requests
 from linux_assistant import harvest as h
 
 
-def _resp(html):
+def _resp(html, content_type="text/html"):
     r = MagicMock()
     r.text = html
+    r.headers = {"Content-Type": content_type}
     r.raise_for_status.return_value = None
     return r
 
@@ -35,7 +36,18 @@ def test_extract_empty_returns_none():
 def test_fetch_success(mocker):
     get = mocker.patch("requests.get", return_value=_resp('<div id="mw-content-text">Hi</div>'))
     assert h.fetch("http://x") == "Hi"
-    get.assert_called_once_with("http://x", timeout=10)
+    get.assert_called_once_with("http://x", timeout=h.config.REQUEST_TIMEOUT)
+
+
+def test_extract_prefers_main_element():
+    html = "<html><body><p>outside</p><main><p>inside</p></main></body></html>"
+    assert h.extract_text(html) == "inside"
+
+
+def test_fetch_plain_text_keeps_angle_brackets(mocker):
+    md = "Run dinitctl start <service-name>\n\nDone"
+    mocker.patch("requests.get", return_value=_resp(md, "text/plain; charset=utf-8"))
+    assert h.fetch("http://x/README.md") == "Run dinitctl start <service-name>\nDone"
 
 
 def test_fetch_request_exception(mocker):
@@ -77,3 +89,22 @@ def test_load_corpus_merges_raw_and_local(tmp_path):
     guide.write_text("guide text")
     corpus = h.load_corpus(raw, {"gentoo_guide": guide})
     assert corpus == {"arch": "arch text", "gentoo_guide": "guide text"}
+
+
+def test_sources_cover_requested_docs_and_are_valid():
+    from linux_assistant import config
+
+    for name in ["alpine", "nixos", "dinit", "openrc", "runit", "systemd", "s6"]:
+        assert config.SOURCES[name], name
+    assert set(config.GROUPS["inits"]) <= set(config.SOURCES)
+    assert set(config.GROUPS["distros"]) <= set(config.SOURCES)
+    for name, urls in config.SOURCES.items():
+        assert len(urls) == len(set(urls)), f"duplicate URL in {name}"
+        assert all(u.startswith(("http://", "https://")) and ".." not in u for u in urls), name
+
+
+def test_resolve_sources_expands_groups():
+    from linux_assistant import config
+
+    assert set(config.resolve_sources(["inits"])) == set(config.GROUPS["inits"])
+    assert list(config.resolve_sources(["nixos"])) == ["nixos"]

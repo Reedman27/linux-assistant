@@ -25,7 +25,7 @@ ollama pull phi3:mini                      # only for the ollama backend
 ## Usage
 
 ```bash
-python -m linux_assistant harvest            # download Gentoo, Arch, Alpine, LFS, CRUX, Slackware docs
+python -m linux_assistant harvest            # download all docs (distros + init systems, see below)
 python -m linux_assistant ingest             # build the vector index (RAG)
 python -m linux_assistant chat               # Phi-3 via Ollama + RAG (default)
 
@@ -33,9 +33,50 @@ python -m linux_assistant train              # optional: LoRA fine-tune TinyLlam
 python -m linux_assistant chat --backend lora            # tuned TinyLlama + RAG
 python -m linux_assistant chat --backend lora --no-rag   # tuned TinyLlama alone
 
+python -m linux_assistant mirror             # optional: styled, browsable copies of the docs (needs HTTrack)
+python -m linux_assistant serve              # read them at http://127.0.0.1:8000/
+
 python -m linux_assistant update             # harvest + ingest (run weekly, e.g. from cron)
 python -m linux_assistant harvest --only gentoo arch     # a subset of sources
+python -m linux_assistant harvest --only nixos inits     # sources and/or groups (groups: inits, distros)
 ```
+
+## Browsable docs (with CSS)
+
+`harvest` keeps only plain text for the AI. To let people read the real, styled pages too,
+[HTTrack](https://www.httrack.com/) (a system package). If it is missing, `mirror` looks for it
+in your distro's official repositories (apt, pacman, dnf, zypper, apk, xbps, portage), shows the
+exact install command and asks `Install HTTrack now? [y/N]` before running it; `mirror --yes`
+skips the question. On NixOS it only prints how to add `httrack` to your config. Then run:
+
+```bash
+python -m linux_assistant mirror                  # everything, into data/mirror/
+python -m linux_assistant mirror --only nixos inits
+python -m linux_assistant serve --host 0.0.0.0    # or publish data/mirror/ with any web server
+```
+
+It fetches exactly the pages listed in `config.py` plus their stylesheets, scripts, images
+and fonts (same host only), rewrites links so the copies work offline, and generates
+`data/mirror/index.html` with a link to each page and to its original. It obeys
+`robots.txt`, uses one connection and a transfer-rate cap, and skips raw markdown sources
+(nothing to style). Links to pages that were not mirrored still point at the original site.
+HTTrack's cache and logs go to `data/mirror-cache/`, outside the folder you publish.
+Re-running updates the copies in place.
+
+These are copies of other projects' documentation, so keep the "original" links and check
+each project's license (most wikis are CC BY-SA or similar) before publishing them publicly.
+
+## Documentation sources
+
+| Kind | Sources |
+|------|---------|
+| Distros | gentoo, arch, alpine (install, apk, setup scripts, FAQ, networking, ...), nixos (NixOS manual, nix.dev language tutorial, wiki.nixos.org), chimera (full chimera-linux.org docs plus dinit-chimera and turnstile READMEs), lfs, crux, slackware |
+| Init systems (`inits` group) | systemd, openrc, runit, s6 (s6, s6-rc, s6-linux-init, execline), dinit, sysvinit, busybox init, upstart, GNU shepherd, finit, daemontools, plus a general "init" overview |
+
+Each source becomes `data/raw/<name>.txt`. A full harvest fetches ~150 pages with a
+2 s delay between requests, so expect several minutes; pages that 404 are skipped and
+a source that fails entirely keeps its previous file. Training uses everything in
+`data/raw/`, so the bigger corpus makes `train` noticeably slower on CPU.
 
 Add or remove documentation sources in `linux_assistant/config.py`.
 `data/base_guide.txt` (the static Gentoo install guide) is always included.
