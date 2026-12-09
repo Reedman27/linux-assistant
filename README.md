@@ -1,7 +1,26 @@
 # Linux Assistant
 
-A local, low-spec-friendly Linux help assistant. It merges two earlier projects
-(`gentoo-wiki-puller` and `ai-model-training`) into one pipeline:
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
+![Python 3](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+![Runs locally](https://img.shields.io/badge/runs-100%25%20local-2E8B57)
+
+**Linux Assistant is a local, low-spec-friendly Linux help assistant.** It
+harvests documentation from distro wikis and init-system manuals, then answers
+your questions with retrieval (RAG), a LoRA fine-tuned TinyLlama, or both.
+Designed for machines like an AMD A4 with 8 GB RAM.
+
+| | |
+|---|---|
+| **Use it** | [Setup](#setup), then [Usage](#usage) (`harvest` → `ingest` → `chat`) |
+| **Read the docs** | [Browsable docs](#browsable-docs-with-css) · [Documentation sources](#documentation-sources) |
+| **Build on it** | [How it works](#how-it-works) · [Tests](#tests) |
+
+---
+
+## How it works
+
+It merges two earlier projects (`gentoo-wiki-puller` and `ai-model-training`)
+into one pipeline:
 
 ```
             ┌────────────► ingest ──► ChromaDB ──┐   (RAG: always-fresh answers)
@@ -10,8 +29,14 @@ harvest ────┤                                    ├──► chat
   guide)
 ```
 
-One harvester now feeds **both** approaches, and `chat` can use either model,
-with or without retrieval. Designed for machines like an AMD A4 / 8 GB RAM.
+One harvester feeds **both** approaches, and `chat` can use either model, with
+or without retrieval.
+
+**Tech stack:** Python 3, ChromaDB, Ollama (Phi-3 mini by default), PyTorch +
+LoRA for optional fine-tuning of TinyLlama, HTTrack for optional browsable
+mirrors, pytest.
+
+---
 
 ## Setup
 
@@ -40,6 +65,8 @@ python -m linux_assistant update             # harvest + ingest (run weekly, e.g
 python -m linux_assistant harvest --only gentoo arch     # a subset of sources
 python -m linux_assistant harvest --only nixos inits     # sources and/or groups (groups: inits, distros)
 ```
+
+---
 
 ## Browsable docs (with CSS)
 
@@ -81,6 +108,8 @@ a source that fails entirely keeps its previous file. Training uses everything i
 Add or remove documentation sources in `linux_assistant/config.py`.
 `data/base_guide.txt` (the static Gentoo install guide) is always included.
 
+---
+
 ## What changed while merging
 
 - **Single harvester.** Wiki scraping exists once. It saves paragraph-per-line text
@@ -106,9 +135,35 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-## License
+---
 
-GNU Affero General Public License v3.0 (see `LICENSE`). Anyone who distributes this
-program, a modified version, or runs a modified version as a network service, must
-also release their source under the same license. `data/base_guide.txt` comes from
-https://github.com/sergibarroso/gentoo_install and remains under that project's own terms.
+## Contributing
+
+Bug reports, ideas, new documentation sources and pull requests are welcome.
+Sources live in `linux_assistant/config.py`. Run `pytest` before sending a
+PR.
+
+## Bugs and support
+
+- **Found a bug or have an idea?** [Open an issue](https://github.com/Reedman27/linux-assistant/issues).
+- Linux Assistant is a personal project maintained in spare time. Help is best-effort
+  and there's no support SLA.
+
+## Project status
+
+Linux Assistant is a personal project and changes as it's used. Answers come
+from a small local model, so double-check anything it tells you before running
+it as root.
+
+## License and credits
+
+Linux Assistant is released under the GNU Affero General Public License v3.0
+(see [LICENSE](LICENSE)). Anyone who distributes this program, a modified
+version, or runs a modified version as a network service, must also release
+their source under the same license. © 2026 Reedman27.
+
+- `data/base_guide.txt` comes from
+  [sergibarroso/gentoo_install](https://github.com/sergibarroso/gentoo_install)
+  and remains under that project's own terms.
+- Harvested and mirrored pages belong to their projects; most wikis are
+  CC BY-SA or similar. Check each one's license before publishing copies.
