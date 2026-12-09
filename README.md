@@ -54,12 +54,12 @@ python -m linux_assistant harvest            # download all docs (distros + init
 python -m linux_assistant ingest             # build the vector index (RAG)
 python -m linux_assistant chat               # Phi-3 via Ollama + RAG (default)
 
-python -m linux_assistant train              # optional: LoRA fine-tune TinyLlama
+python -m linux_assistant train              # optional: LoRA fine-tune TinyLlama (--epochs N, default 1)
 python -m linux_assistant chat --backend lora            # tuned TinyLlama + RAG
 python -m linux_assistant chat --backend lora --no-rag   # tuned TinyLlama alone
 
 python -m linux_assistant mirror             # optional: styled, browsable copies of the docs (needs HTTrack)
-python -m linux_assistant serve              # read them at http://127.0.0.1:8000/
+python -m linux_assistant serve              # read them at http://127.0.0.1:8000/ (--port N, --host 0.0.0.0)
 
 python -m linux_assistant update             # harvest + ingest (run weekly, e.g. from cron)
 python -m linux_assistant harvest --only gentoo arch     # a subset of sources
