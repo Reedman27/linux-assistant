@@ -167,3 +167,7 @@ their source under the same license. © 2026 Reedman27.
   and remains under that project's own terms.
 - Harvested and mirrored pages belong to their projects; most wikis are
   CC BY-SA or similar. Check each one's license before publishing copies.
+
+## Credits
+
+Developed by Claude Opus and Claude Sonnet 5.5.
