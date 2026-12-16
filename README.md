@@ -1,5 +1,7 @@
 # Linux Assistant
 
+> **If you are reading this on Forgejo, you cannot commit or do anything here, as these repositories are mirrors. Go to [https://github.com/Reedman27/linux-assistant](https://github.com/Reedman27/linux-assistant) instead.**
+
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 ![Python 3](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
 ![Runs locally](https://img.shields.io/badge/runs-100%25%20local-2E8B57)
