@@ -1,6 +1,5 @@
 from unittest.mock import MagicMock
 
-import pytest
 import requests
 
 from linux_assistant import harvest as h

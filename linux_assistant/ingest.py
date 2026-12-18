@@ -14,6 +14,15 @@ def get_collection(path=None, create=True):
     return client.get_collection(name=config.COLLECTION_NAME)
 
 
+def _max_batch(collection, default: int = 1000) -> int:
+    """Largest upsert Chroma accepts for this collection's client (fallback: 1000)."""
+    try:
+        limit = int(collection._client.get_max_batch_size())
+    except Exception:
+        return default
+    return limit if limit > 0 else default
+
+
 def build_index(corpus: dict = None, collection=None) -> int:
     """Chunk every document and upsert into the collection.
 
@@ -34,14 +43,19 @@ def build_index(corpus: dict = None, collection=None) -> int:
         if not chunks:
             continue
         ids = [f"{name}_{i}" for i in range(len(chunks))]
-        collection.upsert(
-            documents=chunks,
-            ids=ids,
-            metadatas=[{"source": name} for _ in chunks],
-        )
+        # Chroma rejects upserts larger than its max batch size (a few thousand
+        # rows), which one big source like the single-page NixOS manual can hit.
+        batch = _max_batch(collection)
+        for start in range(0, len(chunks), batch):
+            collection.upsert(
+                documents=chunks[start:start + batch],
+                ids=ids[start:start + batch],
+                metadatas=[{"source": name}] * len(chunks[start:start + batch]),
+            )
         # drop leftovers from a previous, longer version of this source
         existing = collection.get(where={"source": name}, include=[])["ids"]
-        stale = [i for i in existing if i not in set(ids)]
+        keep = set(ids)
+        stale = [i for i in existing if i not in keep]
         if stale:
             collection.delete(ids=stale)
         print(f"  {name}: {len(chunks)} chunks")

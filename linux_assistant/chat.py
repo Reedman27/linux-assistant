@@ -133,6 +133,15 @@ def chat(backend_name: str = "ollama", use_rag: bool = True):
         prompt = build_prompt(question, context)
 
         print("\033[1;34mAssistant:\033[0m ", end="")
-        for piece in backend.stream(prompt):
-            print(piece, end="", flush=True)
+        try:
+            for piece in backend.stream(prompt):
+                print(piece, end="", flush=True)
+        except KeyboardInterrupt:
+            print("\n[interrupted]")
+            continue
+        except Exception as e:  # e.g. Ollama not running / model not pulled
+            print(f"\n\033[1;31m[Backend error: {e}]\033[0m")
+            if backend_name == "ollama":
+                print(f"Is Ollama running (`ollama serve`) and is `{config.OLLAMA_MODEL}` pulled "
+                      f"(`ollama pull {config.OLLAMA_MODEL}`)?")
         print("\n")

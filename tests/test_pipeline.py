@@ -54,3 +54,38 @@ def test_build_prompt_with_and_without_context():
     with_ctx = chat.build_prompt("How?", "(gentoo) stuff")
     assert "Context:\n(gentoo) stuff" in with_ctx and with_ctx.endswith("AI:")
     assert "Context:" not in chat.build_prompt("How?")
+
+
+def test_build_index_batches_large_sources():
+    from linux_assistant.ingest import build_index
+
+    class Client:
+        def get_max_batch_size(self):
+            return 3
+
+    class Coll:
+        _client = Client()
+
+        def __init__(self):
+            self.rows, self.calls = {}, []
+
+        def upsert(self, documents, ids, metadatas):
+            assert len(ids) <= 3
+            self.calls.append(len(ids))
+            for i, d, m in zip(ids, documents, metadatas, strict=True):
+                self.rows[i] = (d, m)
+
+        def get(self, where, include):
+            return {"ids": [i for i, (_, m) in self.rows.items() if m == where]}
+
+        def delete(self, ids):
+            for i in ids:
+                self.rows.pop(i)
+
+        def count(self):
+            return len(self.rows)
+
+    coll = Coll()
+    text = "\n\n".join(f"paragraph {n} " + "x" * 900 for n in range(8))
+    assert build_index({"big": text}, coll) == 8
+    assert len(coll.calls) > 1

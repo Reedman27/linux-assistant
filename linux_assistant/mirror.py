@@ -9,7 +9,6 @@ install it from your distro's official repositories (see installer.py) and asks 
 """
 import html
 import re
-import shutil
 import subprocess
 from pathlib import Path
 from urllib.parse import urlsplit
