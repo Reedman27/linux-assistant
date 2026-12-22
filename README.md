@@ -172,4 +172,4 @@ their source under the same license. © 2026 Reedman27.
 
 ## Credits
 
-Developed by Claude Opus and Claude Sonnet 5.5.
+Developed by Claude Opus (including Opus 5.6) and Claude Sonnet 5.5.
