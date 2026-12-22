@@ -73,7 +73,7 @@ python -m linux_assistant harvest --only nixos inits     # sources and/or groups
 ## Browsable docs (with CSS)
 
 `harvest` keeps only plain text for the AI. To let people read the real, styled pages too,
-[HTTrack](https://www.httrack.com/) (a system package). If it is missing, `mirror` looks for it
+`mirror` saves copies of them with [HTTrack](https://www.httrack.com/) (a system package). If it is missing, `mirror` looks for it
 in your distro's official repositories (apt, pacman, dnf, zypper, apk, xbps, portage), shows the
 exact install command and asks `Install HTTrack now? [y/N]` before running it; `mirror --yes`
 skips the question. On NixOS it only prints how to add `httrack` to your config. Then run:

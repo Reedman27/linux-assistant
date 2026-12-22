@@ -15,8 +15,8 @@ NOISE_TAGS = ["script", "style", "nav", "footer", "header", "aside", "form"]
 EDIT_MARKER = re.compile(r"\[\s*edit\s*\]", re.IGNORECASE)
 
 
-def extract_text(html: str):
-    """Return cleaned text from a page, or None if no content is found.
+def extract_text(html):
+    """Return cleaned text from a page (str or bytes), or None if no content is found.
 
     Prefers the MediaWiki content div (Gentoo, Arch, Alpine, NixOS wiki, ...), then
     a <main> element (mdBook docs such as Void's), and falls back to <body> for
@@ -59,8 +59,12 @@ def fetch(url: str, session=None):
         # raw README/markdown (raw.githubusercontent.com): not HTML, so don't parse it
         # as HTML or "<service-name>" style placeholders would be stripped as tags.
         text = clean_text(res.text) or None
-    else:
+    elif "charset" in str(ctype).lower():
         text = extract_text(res.text)
+    else:
+        # With no declared charset requests assumes Latin-1, which garbles UTF-8 pages
+        # (systemd's man pages, for one). Given bytes, BeautifulSoup works it out itself.
+        text = extract_text(res.content)
     if text is None:
         print(f"  ! {url}: no main content found")
     return text

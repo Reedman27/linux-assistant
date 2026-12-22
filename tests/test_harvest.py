@@ -8,6 +8,7 @@ from linux_assistant import harvest as h
 def _resp(html, content_type="text/html"):
     r = MagicMock()
     r.text = html
+    r.content = html.encode("utf-8")
     r.headers = {"Content-Type": content_type}
     r.raise_for_status.return_value = None
     return r
@@ -36,6 +37,16 @@ def test_fetch_success(mocker):
     get = mocker.patch("requests.get", return_value=_resp('<div id="mw-content-text">Hi</div>'))
     assert h.fetch("http://x") == "Hi"
     get.assert_called_once_with("http://x", timeout=h.config.REQUEST_TIMEOUT)
+
+
+def test_fetch_reads_utf8_when_the_server_names_no_charset(mocker):
+    res = requests.models.Response()
+    res.status_code = 200
+    res.headers["Content-Type"] = "text/html"
+    res.encoding = "ISO-8859-1"  # what requests sets for text/html without a charset
+    res._content = "<body><p>unit\u2019s \u201cstate\u201d</p></body>".encode("utf-8")
+    mocker.patch("requests.get", return_value=res)
+    assert h.fetch("http://x") == "unit\u2019s \u201cstate\u201d"
 
 
 def test_extract_prefers_main_element():
